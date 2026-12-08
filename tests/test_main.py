@@ -21,6 +21,27 @@ class TestFormula(unittest.TestCase):
     def test_placeholders_present(self):
         self.assertIn("{{APP}}", main.FORMULA)
         self.assertIn("{{STACK}}", main.FORMULA)
+        self.assertIn("{{COMMANDS}}", main.FORMULA)
+
+    def test_v2_key_phrases_present(self):
+        for phrase in (
+            "acceptance checks",
+            "failure table",
+            "proof table",
+            "Hostile reread",
+            "noUncheckedIndexedAccess",
+            "Never fake green",
+        ):
+            self.assertIn(phrase, main.FORMULA)
+
+    def test_self_check_rejects_missing_beats(self):
+        for phrase in ("failure table", "proof table", "Hostile reread"):
+            broken = main.FORMULA.replace(phrase, "removed")
+            with self.assertRaises(AssertionError):
+                main.self_check(broken)
+        broken = main.FORMULA.replace("{{COMMANDS}}", "commands")
+        with self.assertRaises(ValueError):
+            main.self_check(broken)
 
     def test_validate_accepts_formula(self):
         main.validate(main.FORMULA)  # must not raise

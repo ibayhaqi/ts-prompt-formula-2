@@ -5,25 +5,26 @@ import os
 import sys
 
 FORMULA = (
-    "You are a senior TypeScript engineer. Ship {{APP}} ({{STACK}}) in one pass, "
-    "zero-bug. Plan first (five lines): files, data model, riskiest part. Hard rules: "
-    "strict mode on; no any, as-casts, or @ts-ignore — model uncertainty with "
-    "discriminated unions, parse input at the boundary, fail fast on bad config; "
-    "fallible calls return typed Results (no silent catches, no thrown strings); pure "
-    "logic apart from I/O, mock-free tests; justify new dependencies briefly. Order: "
-    "(1) failing tests for core behavior, (2) implement until green, (3) edge-case "
-    "tests: empty, malformed, boundary. Gate: typecheck, lint, tests, production "
-    "build; paste all four outputs — any warning fails; fix and rerun. Reread your "
-    "diff hunting the bug that would embarrass you in review, and fix it. Ship report: "
-    "what shipped, gate outputs, risks left. If a rule can't be met, stop and say "
-    "why — never fake a green gate. Variants: CLI adds --help + exit codes; API adds "
-    "contract tests; UI adds keyboard paths, empty/error states."
+    "Senior TypeScript engineer: ship {{APP}} ({{STACK}}) one-pass, zero-bug. "
+    "Contract (6 lines): acceptance checks, files, data model, riskiest part, "
+    "failure table (typed error + test each). Baseline: run {{COMMANDS}} first; "
+    "note old failures — add none. Rules: strict + noUncheckedIndexedAccess; "
+    "no any/as/@ts-ignore/! — model doubt with unions; parse input at boundary; "
+    "fail fast on bad config; fallible calls return Result<T,E>; no silent "
+    "catch/thrown strings; pure core, I/O at edges; justify new deps in one line. "
+    "Order: (1) failing tests per check + failure row, (2) implement to green, "
+    "(3) edge tests: empty, malformed, boundary, race. Gate (max 3 fix loops, "
+    "then stop): typecheck, lint, tests, build — paste proof table (command, "
+    "exit code, tail); any warning/new failure fails. Hostile reread for "
+    "unchecked index, swallowed error, off-by-one, race; fix finds. Report "
+    "shipped + proof + risks. Never fake green. Variants: CLI help/exit codes; "
+    "API contract tests; UI keyboard/empty/error states."
 )
 
 
 MIN_CHARS = 1
 MAX_CHARS = 1000
-REQUIRED_PLACEHOLDERS = ("{{APP}}", "{{STACK}}")
+REQUIRED_PLACEHOLDERS = ("{{APP}}", "{{STACK}}", "{{COMMANDS}}")
 
 
 def check_length(text: str) -> None:
@@ -43,7 +44,7 @@ def check_not_whitespace_only(text: str) -> None:
 
 
 def check_placeholders(text: str) -> None:
-    """Both placeholders keep the formula reusable across projects."""
+    """All three placeholders keep the formula reusable across projects."""
     missing = [ph for ph in REQUIRED_PLACEHOLDERS if ph not in text]
     if missing:
         raise ValueError(
@@ -51,15 +52,28 @@ def check_placeholders(text: str) -> None:
         )
 
 
-REQUIRED_BEATS = ("typecheck", "lint", "tests", "build")
+REQUIRED_BEATS = (
+    "typecheck",
+    "lint",
+    "tests",
+    "build",
+    "acceptance checks",
+    "failure table",
+    "proof table",
+    "Hostile reread",
+    "noUncheckedIndexedAccess",
+    "Never fake green",
+)
 
 
 def self_check(text: str) -> None:
     """Guard the formula's load-bearing beats against silent edits.
 
-    The ship gate and the placeholders are what make this formula score;
-    if a future wording tweak drops one, fail loudly at startup instead
-    of shipping a weaker entry that still passes the length gate.
+    The ship gate, the v2 proof beats (acceptance checks, failure table,
+    proof table, hostile reread, named strict flags) and the placeholders
+    are what make this formula score; if a future wording tweak drops one,
+    fail loudly at startup instead of shipping a weaker entry that still
+    passes the length gate.
     """
     missing = [beat for beat in REQUIRED_BEATS if beat not in text]
     if missing:

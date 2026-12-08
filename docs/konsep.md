@@ -103,3 +103,62 @@ formula text or the program's output for valid input:
 
 Both changes keep the output deterministic (two runs byte-identical, mode
 0644) and all tests green.
+
+## Round 1 maturation critique (2026-12-08 16:30 WIB)
+
+Round 1 result: rank 469 of 2,612 ranked, score 604711 (Judge win rate).
+Submission count at check time: 2,802. The entry sits inside the top-500
+final-heat boundary but far outside the 10 paid places, so a revision is
+worth proposing before round 2 (23:05 WIB). Neighbours at ranks 464-474
+all carry near-identical beats (strict, Result errors, gates, pasted
+proof), which is the core problem: the submitted formula is correct but
+indistinguishable in a pairwise comparison.
+
+Critique against the five judge criteria:
+
+1. **Reusable one-shot formula** — solid role + outcome, but "plan first"
+   is generic; it never ties the plan to verifiable acceptance checks, so
+   a judge cannot tell how "done" is decided.
+2. **Concrete constraints** — strict/no-escape-hatches is named, but the
+   submitted text omits the concrete flags a staff engineer looks for
+   (noUncheckedIndexedAccess, non-null `!` ban) and never addresses
+   pre-existing failures in a real repo.
+3. **Verification loop + proof** — "paste all four outputs" is strong, yet
+   raw pasted output is noisy; a structured proof table (command, exit
+   code, tail) is easier to audit and harder to fake. No loop bound, so
+   "fix and rerun" can spin forever.
+4. **Reusability** — only {{APP}}/{{STACK}}; gate commands differ per
+   project, so a {{COMMANDS}} placeholder would make the formula truly
+   paste-ready anywhere. Variants are present but terse.
+5. **Clarity/economy** — readable, but "hunting the bug that would
+   embarrass you" is vivid yet unactionable; naming the bug classes
+   (unchecked index, swallowed error, off-by-one, race) turns the reread
+   into a checklist.
+
+Distinctive twist for the revision (proof-not-promises, sharpened):
+baseline-first (record old failures, add none) + failure table (every
+failure mode gets a typed error and a test before features) + proof
+table with exit codes + hostile reread checklist + bounded fix loops.
+
+### Revision v2 (997 chars) — approved revision entry
+
+> Senior TypeScript engineer: ship {{APP}} ({{STACK}}) one-pass, zero-bug. Contract (6 lines): acceptance checks, files, data model, riskiest part, failure table (typed error + test each). Baseline: run {{COMMANDS}} first; note old failures — add none. Rules: strict + noUncheckedIndexedAccess; no any/as/@ts-ignore/! — model doubt with unions; parse input at boundary; fail fast on bad config; fallible calls return Result<T,E>; no silent catch/thrown strings; pure core, I/O at edges; justify new deps in one line. Order: (1) failing tests per check + failure row, (2) implement to green, (3) edge tests: empty, malformed, boundary, race. Gate (max 3 fix loops, then stop): typecheck, lint, tests, build — paste proof table (command, exit code, tail); any warning/new failure fails. Hostile reread for unchecked index, swallowed error, off-by-one, race; fix finds. Report shipped + proof + risks. Never fake green. Variants: CLI help/exit codes; API contract tests; UI keyboard/empty/error states.
+
+What changed and why: acceptance checks + failure table (criteria 1-2),
+baseline run (criterion 3 credibility in real repos), named strict flags
+(criterion 2), {{COMMANDS}} placeholder (criterion 4), proof table with
+exit codes + max-3-loops stop rule (criterion 3), hostile reread
+checklist (criteria 3+5). Character count verified at 997 (gate: 1000).
+
+Status: approved by Imam on 2026-12-08 and applied to main.py as the
+revision entry (reason: round 1 rank 469 of 2,612, score 604711 — inside
+the final-heat boundary but far outside the 10 paid places, and
+indistinguishable from neighbours in pairwise comparison). The formula
+above is now the live FORMULA in main.py (997 chars, verified). The
+program guards it: {{COMMANDS}} joined {{APP}}/{{STACK}} as a required
+placeholder, and self_check now also requires the v2 beats (acceptance
+checks, failure table, proof table, Hostile reread,
+noUncheckedIndexedAccess, Never fake green) alongside the four gate
+keywords — removing any of them fails the run (proven by tests).
+Output stays deterministic (two runs byte-identical, mode 0644); 8
+tests green. Submission/bundling is handled by the main agent.

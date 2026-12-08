@@ -21,15 +21,63 @@ FORMULA = (
 )
 
 
-def validate(text: str) -> None:
-    if not 1 <= len(text) <= 1000:
-        raise ValueError(f"formula must be 1-1000 characters, got {len(text)}")
+MIN_CHARS = 1
+MAX_CHARS = 1000
+REQUIRED_PLACEHOLDERS = ("{{APP}}", "{{STACK}}")
+
+
+def check_length(text: str) -> None:
+    """The gate accepts 1-1000 characters; anything else never reaches the judge."""
+    if len(text) < MIN_CHARS:
+        raise ValueError("formula is empty: the gate needs at least 1 character")
+    if len(text) > MAX_CHARS:
+        raise ValueError(
+            f"formula is {len(text)} characters, over the {MAX_CHARS}-character gate"
+        )
+
+
+def check_not_whitespace_only(text: str) -> None:
+    """Whitespace-only text passes a length check but fails the gate's spirit."""
     if not text.strip():
-        raise ValueError("formula must not be only whitespace")
+        raise ValueError("formula is only whitespace: it must carry real content")
+
+
+def check_placeholders(text: str) -> None:
+    """Both placeholders keep the formula reusable across projects."""
+    missing = [ph for ph in REQUIRED_PLACEHOLDERS if ph not in text]
+    if missing:
+        raise ValueError(
+            "formula lost required placeholder(s): " + ", ".join(missing)
+        )
+
+
+REQUIRED_BEATS = ("typecheck", "lint", "tests", "build")
+
+
+def self_check(text: str) -> None:
+    """Guard the formula's load-bearing beats against silent edits.
+
+    The ship gate and the placeholders are what make this formula score;
+    if a future wording tweak drops one, fail loudly at startup instead
+    of shipping a weaker entry that still passes the length gate.
+    """
+    missing = [beat for beat in REQUIRED_BEATS if beat not in text]
+    if missing:
+        raise AssertionError(
+            "formula lost required ship-gate beat(s): " + ", ".join(missing)
+        )
+    check_placeholders(text)
+
+
+def validate(text: str) -> None:
+    check_length(text)
+    check_not_whitespace_only(text)
+    check_placeholders(text)
 
 
 def main() -> int:
     validate(FORMULA)
+    self_check(FORMULA)
     print(FORMULA)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "output")
     os.makedirs(out_dir, exist_ok=True)

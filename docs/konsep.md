@@ -82,3 +82,24 @@ in one pass. Every beat of the text is mapped to the judge's five criteria.
   common way one-shot builds rot.
 - **CLI/API/UI variants** — criterion 4 rewards adaptability; the variants
   demonstrate it in a single sentence.
+
+## Iteration 3: validation refactor and self-check (2026-12-08)
+
+The entrypoint's validation was hardened in two steps, without changing the
+formula text or the program's output for valid input:
+
+- **Named checks with specific messages.** The single `validate()` was split
+  into `check_length`, `check_not_whitespace_only`, and `check_placeholders`.
+  Each failure now says exactly what is wrong (over the 1,000-character gate
+  by how much, whitespace-only content, or which placeholder went missing),
+  and the placeholder check is new: previously a wording edit could drop
+  `{{APP}}` or `{{STACK}}` and the program would still exit 0.
+- **Consistency self-check.** `self_check()` runs on every execution and
+  fails loudly if the formula ever loses a load-bearing beat — any of the
+  four ship-gate keywords (typecheck, lint, tests, build) or either
+  placeholder. The formula's scoring beats are now guarded by the program
+  itself, not just by careful editing: a future tweak that weakens the text
+  breaks the run instead of quietly shipping a weaker entry.
+
+Both changes keep the output deterministic (two runs byte-identical, mode
+0644) and all tests green.
